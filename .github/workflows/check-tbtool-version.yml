@@ -1,0 +1,35 @@
+name: 检查图吧工具箱版本
+
+on:
+  schedule:
+    # UTC 01:17，即北京时间每天 09:17。
+    - cron: '17 1 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: tbtool-version-monitor
+  cancel-in-progress: false
+
+jobs:
+  check-version:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: 检出仓库
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: 配置 Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.13'
+
+      - name: 检查正式版并创建更新 Issue
+        run: python scripts/check_tbtool_version.py --notify
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
